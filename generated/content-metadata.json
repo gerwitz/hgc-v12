@@ -29955,8 +29955,22 @@
       "textHash": "7426fd38ef1da79af132919334f59031318e963e9baef5b1d6f84d682403ee7a",
       "relationshipHash": "f31e7ab2aafb7b12ffdc6b622fe2718c926a34d2902523bf35a4f3f495d21d9b",
       "presentationHash": "2cd0fc371562ce99bf5b20a83059f4ddd8a46965b8af46cc81e0e6b20ecfee96"
+    },
+    "gemini://hans.gerwitz.com/gemlog/2026-10-20-failure-to-influence.gmi": {
+      "inputPath": "src/gemposts/2026-10-20-failure-to-influence.md",
+      "title": "Failure to Influence",
+      "kind": "gemposts",
+      "categories": [],
+      "topics": [],
+      "contentDate": "2026-10-20T09:00:36.488Z",
+      "description": null,
+      "previewIconName": "other",
+      "wordCount": null,
+      "textHash": "da42e87015c8640474a4ee8a860998b322ce1b94496801ffc13672b1b3fc81ec",
+      "relationshipHash": "fc1181146625676db9d71db368fb60f2e2fe91e4b39dbb2df008dafd2869ae0f",
+      "presentationHash": "0d01f194b4c79589f85b4111b5eebf6363bac571def30fc057a3546812624409"
     }
   },
-  "inputHash": "cfa158e69c026273ed705857d4c296f9488ec4558aaa7953c488c5f08792b06a",
+  "inputHash": "25765b49aa71adb1ecc43b76ef24cec3e0d77930636e2e62db1483f96491585a",
   "embeddingModel": "text-embedding-3-small"
 }

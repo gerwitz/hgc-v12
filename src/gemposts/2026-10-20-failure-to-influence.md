@@ -6,7 +6,7 @@ title: Failure to Influence
 
 => gemini://idiomdrottning.org/culpa Sandra feels guilty for "letting" the rest of us destroy our planet.
 
-I feel this. I'm doing maybe 2.5 of her 4 things to opt out of the destruction: stopped eating meat ages ago, switched to plant-based milk, transport by foot, bike, and sometimes train. That .5 is because I do still fly, but far, far less than in the past. We recently took trains all the way from Amsterdam to the Romania-Ukraine border to avoid it.
+I feel this, too. I'm doing maybe 2.5 of her 4 things to opt out of the destruction: stopped eating meat ages ago, switched to plant-based milk, transport by foot, bike, and sometimes train. That .5 is because I do still fly, but far, far less than in the past. We recently took trains all the way from Amsterdam to the Romania-Ukraine border to avoid it.
 
 Yet the failure to influence haunts me. I can flatter myself as someone who has inspired other people to take up sports and set career decisions at least partially due to my example or even push. Maybe I have been a small part of the few who have reduced their car dependance or air travel.
 
