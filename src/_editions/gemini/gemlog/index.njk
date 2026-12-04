@@ -5,7 +5,7 @@ permalink: /editions/gemini/gemlog/index.gmi
 # Hans Gerwitz's Gemlog
 ## Recent posts
 
-{% for entry in collections.gemlog | reverse | limit(50) -%}
+{% for entry in collections.gemlog | reverse | limit(30) -%}
 => {{ entry.geminiUrl }} {{ entry.date | date("YYYY-MM-DD") }} - {{ entry.data.title | plaintext | safe }}
 {% endfor %}
 
