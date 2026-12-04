@@ -7,8 +7,9 @@ map $http_accept $wants_markdown
 map "$wants_markdown:$uri" $markdown_candidate
 {
   default "";
-  "~^1:(.*/)$" "${1}index.md";
-  "~^1:(.+)\.html$" "$1.md";
+  # map values support only named captures, not $1.
+  "~^1:(?<md_dir>.*/)$" "${md_dir}index.md";
+  "~^1:(?<md_page>.+)\.html$" "${md_page}.md";
 }
 
 server
@@ -38,6 +39,7 @@ server
     }
     default_type text/markdown;
     charset utf-8;
+    charset_types text/markdown;
     add_header Content-Location $uri always;
     add_header Vary Accept always;
     try_files $uri =404;
@@ -51,6 +53,7 @@ server
     }
     default_type text/x-opml;
     charset utf-8;
+    charset_types text/x-opml;
     try_files $uri =404;
   }
 

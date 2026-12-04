@@ -6,6 +6,17 @@ import { promisify } from "node:util";
 
 export const CATALOG_PATH = "generated/content-metadata.json";
 
+// The embedding model is configured once, in the environment, never defaulted in code.
+export const requireEmbeddingModel = () =>
+{
+  if (!process.env.EMBEDDING_MODEL)
+  {
+    throw new Error("EMBEDDING_MODEL is required (see .env.example).");
+  }
+
+  return process.env.EMBEDDING_MODEL;
+};
+
 const execute = promisify(execFile);
 const CATALOG_FIELDS = ["version", "sources", "records", "inputHash", "embeddingModel"];
 const RECORD_FIELDS = [

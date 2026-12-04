@@ -26,6 +26,12 @@ COPY pings.json /etc/calmserve/pings.json
 
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/_site/nginx/redirects.conf /etc/nginx/redirects.conf
+
+# Fail the build, not the deploy, when the rendered nginx config is invalid.
+# localhost stands in for MEDIA_ORIGIN_HOST because nginx resolves upstreams at load.
+RUN MEDIA_ORIGIN_HOST=localhost envsubst '${MEDIA_ORIGIN_HOST}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf \
+  && nginx -t \
+  && rm /etc/nginx/conf.d/default.conf
 COPY --from=build /app/_site /usr/share/nginx/html
 COPY --from=build /app/_site/editions/gemini /srv/calmserve
 

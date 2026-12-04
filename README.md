@@ -80,7 +80,7 @@ gate. `npm run content:check` is an optional offline diagnostic, not a publishin
 requirement.
 
 The preparation step loads the optional local `.env`. New or changed embedding
-inputs require `OPENAI_API_KEY` and are sent to OpenAI; cached vectors are reused,
+inputs require `EMBEDDING_MODEL` (a Scaleway model name, no default) and `SCALEWAY_SECRET_KEY` and are sent to Scaleway Generative APIs; cached vectors are reused,
 and dates-only changes do not request embeddings. Existing `generate:maps` and
 `related` commands are compatibility aliases for the single preparation step.
 Normal builds consume whatever committed artifacts are available without Git or

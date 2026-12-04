@@ -3,8 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createRelatedData, updateRelatedGraph } from "../eleventy/related-graph.js";
+import { requireEmbeddingModel } from "./content-catalog.mjs";
 
-const MODEL = process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small";
 const EMBEDDING_BATCH_SIZE = 64;
 const EMBEDDING_REQUEST_TIMEOUT = 60000;
 const CACHE_VERSION = 3;
@@ -28,15 +28,15 @@ const serializeEmbedding = (embedding) =>
 
 const actualRequest = async (items, model) =>
 {
-  if (!process.env.OPENAI_API_KEY)
+  if (!process.env.SCALEWAY_SECRET_KEY)
   {
-    throw new Error(`OPENAI_API_KEY is required to generate embeddings for ${items.length} new or changed content entries.`);
+    throw new Error(`SCALEWAY_SECRET_KEY is required to generate embeddings for ${items.length} new or changed content entries.`);
   }
 
-  const response = await fetch("https://api.openai.com/v1/embeddings", {
+  const response = await fetch("https://api.scaleway.ai/v1/embeddings", {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
+      "Authorization": `Bearer ${process.env.SCALEWAY_SECRET_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -48,7 +48,7 @@ const actualRequest = async (items, model) =>
 
   if (!response.ok)
   {
-    throw new Error(`OpenAI embeddings request failed: ${response.status} ${await response.text()}`);
+    throw new Error(`Scaleway embeddings request failed: ${response.status} ${await response.text()}`);
   }
 
   const payload = await response.json();
@@ -130,7 +130,7 @@ export const updateRelatedContent = async ({
   content,
   originalCache = {},
   originalGraph = {},
-  model = MODEL,
+  model = requireEmbeddingModel(),
   requestEmbeddings = actualRequest,
   logger = console,
 }) =>
@@ -175,13 +175,14 @@ const prepareSnapshot = async () =>
   const { getContentRecords } = await import("../eleventy/content-records.js");
   const seeded = await readContentCatalog(CATALOG_PATH);
   // Fresh extraction also generates required map assets inside the snapshot.
-  const content = await getContentRecords(MODEL);
+  const model = requireEmbeddingModel();
+  const content = await getContentRecords(model);
   console.log(`Found ${content.length} searchable content entries.`);
   const { cache, graph, related } = await updateRelatedContent({
     content,
     originalCache: await readJson("generated/related-content-cache.json", {}),
     originalGraph: await readJson("generated/related-graph-cache.json", {}),
-    model: MODEL,
+    model,
   });
   await writeJson("generated/related-content-cache.json", cache);
   await writeJson("generated/related-graph-cache.json", graph);
@@ -190,7 +191,7 @@ const prepareSnapshot = async () =>
     sources: seeded.sources,
     records: content,
     inputHash: seeded.inputHash,
-    embeddingModel: MODEL,
+    embeddingModel: model,
   }));
 };
 
@@ -204,7 +205,7 @@ const main = async () =>
   if (process.argv.includes("--dry-run"))
   {
     const { getContentRecords } = await import("../eleventy/content-records.js");
-    const content = await getContentRecords(MODEL);
+    const content = await getContentRecords(requireEmbeddingModel());
     console.log(`Found ${content.length} searchable content entries.`);
     return;
   }
