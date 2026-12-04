@@ -8,6 +8,7 @@ const getWeekNumber = (data) => Number(data.page.fileSlug);
 
 export default {
   layout: "week",
+  markdown: true,
   tags: ["weeknotes", "searchable"],
   eleventyComputed: {
     title: (data) => {

@@ -1,0 +1,57 @@
+---
+pagination:
+  data: collections.markdownPages
+  size: 1
+  alias: entry
+permalink: "{{ entry.url | markdownPath }}"
+---
+{% set tags = entry.data.tags or [] -%}
+{% set isWeeknote = "weeknotes" in tags -%}
+{% set body = entry.page.rawInput | bonbonBody(entry.url, collections) -%}
+{% if isWeeknote and entry.data.week -%}
+_{{ entry.data.week.weeknum | weekstart | date("weekstarted") | plaintext | safe }}_
+
+{% endif -%}
+{{ body | safe }}
+{% if isWeeknote and entry.data.week -%}
+{% set weeknum = entry.data.week.weeknum -%}
+{% set weekEvents = collections.weeklyEvents[weeknum] or [] -%}
+{% set weekWriting = collections.weeklyWriting[weeknum] or [] -%}
+{% set weekNotes = collections.weeklyNotes[weeknum] or [] -%}
+{% if weekEvents.length %}
+
+## Event{{ "s" if weekEvents.length > 1 }}
+
+{% for event in weekEvents -%}
+- [{{ event.data.title | plaintext | safe }}]({{ event.url | resolveMarkdownHref(entry.url, collections) | safe }})
+{% endfor -%}
+{% endif -%}
+{% if weekWriting.length %}
+
+## Writing
+
+{% for post in weekWriting -%}
+- [{{ post.data.title | plaintext | safe }}]({{ post.url | resolveMarkdownHref(entry.url, collections) | safe }})
+{% endfor -%}
+{% endif -%}
+{% if weekNotes.length %}
+
+## {{ weekNotes.length }} Note{{ "s" if weekNotes.length > 1 }}
+
+{% for note in weekNotes %}
+### [{{ note.data.title | plaintext | safe }}]({{ note.url | resolveMarkdownHref(entry.url, collections) | safe }})
+
+{{ note.page.rawInput | bonbonBody(note.url, collections) | safe }}
+{% endfor -%}
+{% endif -%}
+{% else -%}
+{% set children = entry.url | directMarkdownChildren(collections, body) -%}
+{% if children.length %}
+
+## More in this section
+
+{% for child in children -%}
+- [{{ child.title | plaintext | safe }}]({{ child.url | safe }})
+{% endfor -%}
+{% endif -%}
+{% endif -%}

@@ -1,0 +1,21 @@
+---
+title: Notes
+description: Short posts and microblog entries by Hans Gerwitz
+canonicalUrl: /notes/
+permalink: /notes/index.md
+---
+These short posts include "asides" from my original blogs, a sample of "tweets" from Twitter, and more recently are often syndicated to my Fediverse profile.
+
+## Recent notes
+
+{% for item in collections.notes | reverse | limit(20) %}
+### [{{ item.data.title | plaintext | safe }}]({{ item.url | markdownPath | safe }})
+
+{{ item.page.rawInput | bonbonBody(item.url, collections) | safe }}
+
+{% endfor -%}
+## All {{ collections.notes | length }} notes
+
+{% for item in collections.notes | reverse -%}
+- [{{ item.data.title | plaintext | safe }}]({{ item.url | markdownPath | safe }})
+{% endfor -%}

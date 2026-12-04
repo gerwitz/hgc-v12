@@ -1,0 +1,14 @@
+---
+title: Ideas
+description: A collection of concepts I find important
+canonicalUrl: /ideas/
+permalink: /ideas/index.md
+---
+> All models are wrong but some are useful.
+> — George E P Box ([1978](https://books.google.com/books?id=dabiBQAAQBAJ&lpg=PA201&pg=PA202#v=onepage&q=%22All%20models%20are%20wrong%20but%20some%20are%20useful%22&f=true))
+
+Some concepts are very important to culture, or to me. This doesn't make my thoughts about them important, but it does make me want to collect them here.
+
+{% for item in "/ideas/" | directMarkdownChildren(collections) -%}
+- [{{ item.title | plaintext | safe }}]({{ item.url | safe }})
+{% endfor -%}

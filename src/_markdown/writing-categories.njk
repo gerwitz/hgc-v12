@@ -1,0 +1,19 @@
+---
+pagination:
+  data: categories
+  size: 1
+  alias: category
+categories:
+  - personal
+  - work
+  - culture
+  - meta
+permalink: "/writing/{{ category | slugify }}/index.md"
+eleventyComputed:
+  title: "{{ category | capitalize }} posts"
+  canonicalUrl: "/writing/{{ category | slugify }}/"
+---
+{% set pages = collections.writing | filterByCategories([category]) -%}
+{% for post in pages | reverse -%}
+- {{ post.date | date("YYYY-MM-DD") }} — [{{ post.data.title | plaintext | safe }}]({{ post.url | markdownPath | safe }})
+{% endfor -%}

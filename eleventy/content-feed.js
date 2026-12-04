@@ -4,7 +4,7 @@ import { getContentSources } from "./content-listing.js";
 
 const SITE_URL = "https://hans.gerwitz.com";
 
-const parseDate = (value) =>
+export const parseDate = (value) =>
 {
   if (!(value instanceof Date) && typeof value !== "string")
   {
@@ -17,7 +17,7 @@ const parseDate = (value) =>
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const getPublicationDate = (item, gitDates) =>
+export const getPublicationDate = (item, gitDates = {}) =>
 {
   if (item.data.updated !== undefined)
   {

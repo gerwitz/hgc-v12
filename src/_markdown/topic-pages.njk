@@ -1,0 +1,24 @@
+---
+pagination:
+  data: collections.allTopics
+  size: 1
+  alias: topicEntry
+permalink: "{{ topicEntry.url | markdownPath }}"
+eleventyComputed:
+  title: "{{ topicEntry.title }}"
+  canonicalUrl: "{{ topicEntry.url }}"
+---
+{% for known in collections.topics -%}
+{% if (known.data.topicSlug or known.fileSlug) == topicEntry.slug -%}
+{% set intro = known.page.rawInput | bonbonBody(topicEntry.url, collections) -%}
+{% if intro %}{{ intro | safe }}
+
+{% endif -%}
+{% endif -%}
+{% endfor -%}
+{% set pages = collections.topicContent | filterByTopics([topicEntry.slug]) -%}
+## Content
+
+{% for item in pages -%}
+- [{{ (item.data.title or item.fileSlug) | plaintext | safe }}]({{ item.url | resolveMarkdownHref(topicEntry.url, collections) | safe }}){% if item.data.contentDate %} ({{ item.data.contentDate | date("YYYY-MM-DD") }}){% endif %}
+{% endfor -%}

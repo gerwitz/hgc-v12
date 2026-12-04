@@ -1,4 +1,8 @@
 {
-  "layout" : "note",
-  "tags" : ["notes", "searchable"]
+  "layout": "note",
+  "markdown": true,
+  "tags": [
+    "notes",
+    "searchable"
+  ]
 }

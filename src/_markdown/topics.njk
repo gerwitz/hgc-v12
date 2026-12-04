@@ -1,0 +1,9 @@
+---
+title: Topics
+description: Content grouped by topic
+canonicalUrl: /topics/
+permalink: /topics/index.md
+---
+{% for topic in collections.knownTopics -%}
+- [{{ topic.title | plaintext | safe }}]({{ topic.url | markdownPath | safe }}) ({{ topic.count }})
+{% endfor -%}

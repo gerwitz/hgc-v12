@@ -1,3 +1,16 @@
+map $http_accept $wants_markdown
+{
+  default 0;
+  "~*(?:^|,)\s*text/markdown\b" 1;
+}
+
+map "$wants_markdown:$uri" $markdown_candidate
+{
+  default "";
+  "~^1:(.*/)$" "${1}index.md";
+  "~^1:(.+)\.html$" "$1.md";
+}
+
 server
 {
   listen 80;
@@ -17,6 +30,30 @@ server
 
   include /etc/nginx/redirects.conf;
 
+  location ~ \.md$
+  {
+    types
+    {
+      text/markdown md;
+    }
+    default_type text/markdown;
+    charset utf-8;
+    add_header Content-Location $uri always;
+    add_header Vary Accept always;
+    try_files $uri =404;
+  }
+
+  location ~ \.opml$
+  {
+    types
+    {
+      text/x-opml opml;
+    }
+    default_type text/x-opml;
+    charset utf-8;
+    try_files $uri =404;
+  }
+
   # Serve generated static files from Eleventy output.
   location /
   {
@@ -25,6 +62,12 @@ server
       rewrite ^(.+[^/])$ $1/ permanent;
     }
 
+    if (-f $document_root$markdown_candidate)
+    {
+      rewrite ^ $markdown_candidate last;
+    }
+
+    add_header Vary Accept always;
     try_files $uri $uri/index.html =404;
   }
 

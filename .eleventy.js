@@ -1,6 +1,10 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import nbspFilter from "eleventy-nbsp-filter";
 
+import { markdownPath } from "./eleventy/bonbon.js";
 import collectionsPlugin from "./eleventy/collections.js";
 import contentRecordsPlugin from "./eleventy/content-records.js";
 import cssPlugin from "./eleventy/css.js";
@@ -24,26 +28,62 @@ export default function configure(eleventyConfig) {
   eleventyConfig.addExtension("gmi", { key: "njk" });
   eleventyConfig.addExtension("typ", { key: "njk" });
 
-  if (MEDIA_ORIGIN) {
-    eleventyConfig.setServerOptions({
-      middleware: [
-        (request, response, next) => {
-          if (request.url.startsWith(MEDIA_PATH_PREFIX)) {
-            const mediaPath = request.url.slice(MEDIA_PATH_PREFIX.length);
-            const mediaUrl = new URL(mediaPath, MEDIA_ORIGIN);
+  const middleware = [
+    (request, response, next) =>
+    {
+      const url = new URL(request.url, "http://localhost");
+      const accept = String(request.headers.accept || "");
+      const wantsMarkdown = /(?:^|,)\s*text\/markdown\b/i.test(accept);
 
-            response.writeHead(302, {
-              Location: mediaUrl.toString(),
-            });
-            response.end();
-            return;
-          }
+      if (wantsMarkdown && (url.pathname.endsWith("/") || url.pathname.endsWith(".html")))
+      {
+        const candidate = markdownPath(url.pathname);
+        const candidateFile = path.join(process.cwd(), "_site", candidate.slice(1));
 
+        if (existsSync(candidateFile))
+        {
+          request.url = `${candidate}${url.search}`;
+          response.setHeader("Content-Type", "text/markdown; charset=utf-8");
+          response.setHeader("Content-Location", candidate);
+          response.setHeader("Vary", "Accept");
           next();
-        },
-      ],
+          return;
+        }
+      }
+
+      if (url.pathname.endsWith(".md"))
+      {
+        response.setHeader("Content-Type", "text/markdown; charset=utf-8");
+        response.setHeader("Content-Location", url.pathname);
+        response.setHeader("Vary", "Accept");
+      }
+      else if (url.pathname.endsWith(".opml"))
+      {
+        response.setHeader("Content-Type", "text/x-opml; charset=utf-8");
+      }
+
+      next();
+    },
+  ];
+
+  if (MEDIA_ORIGIN) {
+    middleware.unshift((request, response, next) => {
+      if (request.url.startsWith(MEDIA_PATH_PREFIX)) {
+        const mediaPath = request.url.slice(MEDIA_PATH_PREFIX.length);
+        const mediaUrl = new URL(mediaPath, MEDIA_ORIGIN);
+
+        response.writeHead(302, {
+          Location: mediaUrl.toString(),
+        });
+        response.end();
+        return;
+      }
+
+      next();
     });
   }
+
+  eleventyConfig.setServerOptions({ middleware });
 
   eleventyConfig.addPlugin(pluginRss);
   eleventyConfig.addPlugin(cssPlugin, { inputDir: INPUT_DIR });

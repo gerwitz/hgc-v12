@@ -1,4 +1,8 @@
 {
-  "layout" : "page",
-  "tags": ["ideas", "searchable"]
+  "layout": "page",
+  "markdown": true,
+  "tags": [
+    "ideas",
+    "searchable"
+  ]
 }

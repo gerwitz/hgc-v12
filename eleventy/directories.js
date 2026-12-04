@@ -13,7 +13,8 @@ function addAncestors(url)
     return;
   }
 
-  const segments = url.split("/").filter(Boolean);
+  const normalizedUrl = url.replace(/\/index\.[^/]+$/i, "/");
+  const segments = normalizedUrl.split("/").filter(Boolean);
   let path = "/";
 
   // Every ancestor of a page is a directory; the page's own path is not.

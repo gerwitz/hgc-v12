@@ -1,0 +1,13 @@
+---
+title: Weeks
+description: Weekly journal entries by Hans Gerwitz
+canonicalUrl: /weeks/
+permalink: /weeks/index.md
+---
+This is an experimental journal of sorts, so I can search for entries and experiment with a more holistic archive. I started weekly journaling in week 2185, posting public versions in [week 2317](/weeks/2317/), and wrote about [why I like weeks](/2019/10/10/sennight.md) in week 2379.
+
+{% for week in collections.weeks | reverse -%}
+{% if not week.empty -%}
+- {{ week.fileSlug | moonforweek }} [Week {{ week.fileSlug }}](/weeks/{{ week.fileSlug }}/index.md) ({{ week.fileSlug | weekstart | date("MMMM Do, YYYY") | safe }})
+{% endif -%}
+{% endfor -%}

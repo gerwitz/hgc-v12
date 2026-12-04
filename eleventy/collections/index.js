@@ -1,6 +1,7 @@
 export { content } from "./content.js";
 export { confessions } from "./confessions.js";
 export { gemlog, gemlogDsn } from "./gemlog.js";
+export { markdownPages } from "./markdownPages.js";
 export { microblog } from "./microblog.js";
 export { posts } from "./posts.js";
 export { toys } from "./toys.js";

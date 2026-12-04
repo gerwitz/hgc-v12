@@ -28,6 +28,7 @@ const getKnownTopics = (data) => {
 
 export default {
   layout: "writing",
+  markdown: true,
   tags: ["writing", "searchable"],
   eleventyComputed: {
     // Respect draft front matter.
