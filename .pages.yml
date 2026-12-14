@@ -34,9 +34,8 @@ content:
     type: collection
     path: src/writing
     format: yaml-frontmatter
-    # Flat list aggregating all year folders.
-    subfolders: false
-    description: Set the filename to YYYY-MM-DD-slug.md; changing the date does not change the filename. Existing posts stay in their year folders.
+    subfolders: true
+    description: Create inside the appropriate year folder. Set the filename to YYYY-MM-DD-slug.md; changing the date does not change the filename.
     filename:
       template: "{year}-{month}-{day}-new-post.md"
       field: create
@@ -82,9 +81,8 @@ content:
     type: collection
     path: src/notes
     format: yaml-frontmatter
-    # Flat list aggregating all year folders.
-    subfolders: false
-    description: Use YYYY-MM-DD-slug.md and an explicit timestamp when the publication time matters. Saving here does not publish through IndieKit.
+    subfolders: true
+    description: Create inside the appropriate year folder. Use YYYY-MM-DD-slug.md and an explicit timestamp when the publication time matters. Saving here does not publish through IndieKit.
     filename:
       template: "{year}-{month}-{day}-{hour}{minute}{second}.md"
       field: create
@@ -120,10 +118,9 @@ content:
     path: src/weeks
     # Whole-file editing keeps filename-derived week numbers out of frontmatter.
     format: code
-    # Flat list aggregating all year folders; permalinks come from the week number, not the folder.
-    subfolders: false
+    subfolders: true
     exclude: [_others.md]
-    description: Replace untitled.md with the numeric week filename, such as 2742.md. Include date frontmatter. Week numbers count from March 4, 1974, not ISO weeks. New files are created at the top of src/weeks, which Eleventy handles fine, but existing notes remain in their year folders.
+    description: Create inside the appropriate year folder and replace untitled.md with the numeric week filename, such as 2742.md. Include date frontmatter. Week numbers count from March 4, 1974, not ISO weeks.
     filename:
       template: untitled.md
       field: create
