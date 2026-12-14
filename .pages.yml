@@ -34,8 +34,9 @@ content:
     type: collection
     path: src/writing
     format: yaml-frontmatter
-    subfolders: true
-    description: Create inside the appropriate year folder. Set the filename to YYYY-MM-DD-slug.md; changing the date does not change the filename.
+    # Flat list aggregating all year folders.
+    subfolders: false
+    description: Set the filename to YYYY-MM-DD-slug.md; changing the date does not change the filename. Existing posts stay in their year folders.
     filename:
       template: "{year}-{month}-{day}-new-post.md"
       field: create
@@ -81,8 +82,9 @@ content:
     type: collection
     path: src/notes
     format: yaml-frontmatter
-    subfolders: true
-    description: Create inside the appropriate year folder. Use YYYY-MM-DD-slug.md and an explicit timestamp when the publication time matters. Saving here does not publish through IndieKit.
+    # Flat list aggregating all year folders.
+    subfolders: false
+    description: Use YYYY-MM-DD-slug.md and an explicit timestamp when the publication time matters. Saving here does not publish through IndieKit.
     filename:
       template: "{year}-{month}-{day}-{hour}{minute}{second}.md"
       field: create
@@ -118,9 +120,10 @@ content:
     path: src/weeks
     # Whole-file editing keeps filename-derived week numbers out of frontmatter.
     format: code
-    subfolders: true
+    # Flat list aggregating all year folders; permalinks come from the week number, not the folder.
+    subfolders: false
     exclude: [_others.md]
-    description: Create inside the appropriate year folder and replace untitled.md with the numeric week filename, such as 2742.md. Include date frontmatter. Week numbers count from March 4, 1974, not ISO weeks.
+    description: Replace untitled.md with the numeric week filename, such as 2742.md. Include date frontmatter. Week numbers count from March 4, 1974, not ISO weeks. New files are created at the top of src/weeks, which Eleventy handles fine, but existing notes remain in their year folders.
     filename:
       template: untitled.md
       field: create
@@ -131,6 +134,34 @@ content:
       default:
         sort: name
         order: desc
+
+  - name: hexmap-devlog
+    label: Hexmap devlog
+    type: collection
+    path: src/projects/hexmap/devlog
+    extension: md
+    format: code
+    subfolders: false
+    description: Filename is the hexadecimal devlog week number, such as 6C.md; the CMS cannot compute it, so choose it by hand. Include title and date frontmatter.
+    filename:
+      template: untitled.md
+      field: create
+    operations: *edit-operations
+    view: *source-view
+
+  - name: bears-devlog
+    label: Bear Den devlog
+    type: collection
+    path: src/projects/bears/devlog
+    extension: md
+    format: code
+    subfolders: false
+    description: Filename is the hexadecimal devlog week number, such as 1B.md; the CMS cannot compute it, so choose it by hand. Include title and date frontmatter.
+    filename:
+      template: untitled.md
+      field: create
+    operations: *edit-operations
+    view: *source-view
 
   - name: gemposts
     label: Gemini posts
