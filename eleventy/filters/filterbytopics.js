@@ -8,7 +8,7 @@ export const filterByTopics = (collection, topics) => {
   });
 };
 
-export const filterKnownTopics = (topics, knownTopicPages) => {
+export const filterKnownTopics = (topics, knownTopicPages = []) => {
   const knownTopics = new Set(knownTopicPages.map((topic) => normalizeTopic(topic.data.topicSlug)));
 
   return (topics || []).filter((topic) => knownTopics.has(normalizeTopic(topic)));

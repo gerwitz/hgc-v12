@@ -1,5 +1,6 @@
 ---
 layout: page
+markdown: true
 title: Following
 tags: [searchable]
 ---

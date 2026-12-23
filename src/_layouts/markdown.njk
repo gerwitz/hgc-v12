@@ -1,0 +1,38 @@
+{% set origin = "https://hans.gerwitz.com" -%}
+{% set canonicalUrl = entry.url if entry else canonicalUrl -%}
+{% set resolvedTitle = (entry.data.title or entry.fileSlug) if entry else title -%}
+{% set resolvedDescription = (entry.data.description or entry.data.subtitle) if entry else description -%}
+{% set tags = (entry.data.tags or []) if entry else [] -%}
+{% set isNote = "notes" in tags -%}
+{% set isWriting = "writing" in tags -%}
+{% set isDatedContent = isWriting or isNote -%}
+{% set entryTopics = (entry.data.topics or []) if entry else [] -%}
+{% set entrySyndication = (entry.data.syndication or []) if entry else [] -%}
+{% set knownTopics = entryTopics | filterKnownTopics(collections.topics or []) -%}
+{% set relatedSource = related.sources[canonicalUrl] if (related and related.sources and canonicalUrl) else false -%}
+{% set relatedItems = (relatedSource.related | filterExistingRelated(collections.all)) if relatedSource else [] -%}
+{{ { entry: entry, title: resolvedTitle, description: resolvedDescription, gitDates: gitDates, generated: generated } | bonbonFrontMatter | safe }}
+
+{% if not isNote and not omitHeading and resolvedTitle -%}
+# {{ resolvedTitle | plaintext | safe }}
+
+{% endif -%}
+{{ content | trim | safe }}
+
+{% if isDatedContent or relatedItems.length -%}
+---
+{% if isDatedContent %}
+Posted{% if knownTopics.length %} to {% for topicSlug in knownTopics %}{% if not loop.first %}{% if loop.last and knownTopics.length > 2 %}, {% endif %}{% if loop.last %}and {% else %}, {% endif %}{% endif %}{% for topic in collections.topics %}{% if topic.data.topicSlug == topicSlug %}[{{ topic.data.title | plaintext | safe }}]({{ topic.url | markdownPath | safe }}){% endif %}{% endfor %}{% endfor %}{% endif %} during [week {{ entry.date | weeknum }}]({{ ("/weeks/" + (entry.date | weeknum) + "/") | resolveMarkdownHref(canonicalUrl, collections) | safe }}) ({{ entry.date | date("MMMM YYYY") | safe }}){% if entrySyndication.length %}, also on {% for target in entrySyndication %}{% if not loop.first %}, {% endif %}[{{ target | hostname | safe }}]({{ target | safe }}){% endfor %}{% endif %}.
+
+{% endif -%}
+{% if relatedItems.length -%}
+Related pages:
+
+{% for item in relatedItems -%}
+- [{{ (item.title or item.url) | plaintext | safe }}]({{ item.url | resolveMarkdownHref(canonicalUrl, collections) | safe }})
+{% endfor %}
+{% endif -%}
+{% endif -%}
+---
+
+{% if canonicalUrl != "/" %}[hans.gerwitz.com](/index.md) · {% endif %}{% if canonicalUrl %}[HTML version]({{ origin }}{{ canonicalUrl | safe }}) · {% endif %}Licensed [CC-BY-4.0](/site/index.md#rights)

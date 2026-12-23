@@ -1,0 +1,27 @@
+---
+pagination:
+  data: devlogs
+  size: 1
+  alias: devlog
+devlogs:
+  - title: "Bears Devlog"
+    collection: "bearsDevlog"
+    url: "/projects/bears/devlog/"
+  - title: "Hexmap: Devlog"
+    collection: "hexmapDevlog"
+    url: "/projects/hexmap/devlog/"
+    note: "You can also read about the Hexmap origin story at [../motivation](/projects/hexmap/motivation/index.md)."
+permalink: "{{ devlog.url | markdownPath }}"
+eleventyComputed:
+  title: "{{ devlog.title }}"
+  canonicalUrl: "{{ devlog.url }}"
+---
+{% for entry in collections[devlog.collection] | reverse -%}
+{% if entry.url != devlog.url -%}
+- [{{ entry.data.title | plaintext | safe }}]({{ entry.url | resolveMarkdownHref(devlog.url, collections) | safe }})
+{% endif -%}
+{% endfor -%}
+{% if devlog.note %}
+
+{{ devlog.note | safe }}
+{% endif -%}

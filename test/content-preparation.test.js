@@ -18,7 +18,7 @@ const execute = promisify(execFile);
 const NOW = "2026-09-03T04:05:06.000Z";
 const NEXT_NOW = "2027-10-04T05:06:07.000Z";
 const COMMIT_DATE = "2012-03-04T05:06:07+00:00";
-const MODEL = "text-embedding-3-small";
+const MODEL = "bge-multilingual-gemma2";
 const SOURCE_PATH = "src/ideas/example.md";
 const OTHER_SOURCE_PATH = "src/ideas/other.md";
 const NEW_SOURCE_PATH = "src/ideas/new.md";
@@ -75,7 +75,7 @@ const createFixture = async (context, { initialize = true, prepared = false } = 
   const workspacePath = await mkdtemp(path.join(os.tmpdir(), "hgc-content-preparation-"));
   const repositoryPath = path.join(workspacePath, "repository");
   const isIsolated = (name) => name.startsWith("GIT_") || name.toLowerCase().startsWith("npm_config_")
-    || ["HOME", "XDG_CONFIG_HOME", "PATH", "NODE_OPTIONS", "OPENAI_API_KEY", "OPENAI_EMBEDDING_MODEL"].includes(name);
+    || ["HOME", "XDG_CONFIG_HOME", "PATH", "NODE_OPTIONS", "SCALEWAY_SECRET_KEY", "EMBEDDING_MODEL"].includes(name);
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => isIsolated(name)));
   context.after(async () =>
   {
@@ -127,7 +127,7 @@ const createFixture = async (context, { initialize = true, prepared = false } = 
   return { repositoryPath, workspacePath, globalConfigPath };
 };
 
-// Fingerprint-bearing outputs keep publication tests independent of Eleventy and OpenAI.
+// Fingerprint-bearing outputs keep publication tests independent of Eleventy and Scaleway.
 const writePreparedSnapshot = async ({ snapshotPath, sources, inputHash, model }) =>
 {
   await write(snapshotPath, CATALOG_PATH, JSON.stringify(buildContentCatalog({ sources, inputHash, embeddingModel: model })) + "\n");
@@ -511,7 +511,7 @@ await log({ type: "loaded" });
 // Never fall through to real fetch, including for unexpected endpoints.
 globalThis.fetch = async (resource, options) =>
 {
-  assert.equal(resource instanceof Request ? resource.url : String(resource), "https://api.openai.com/v1/embeddings");
+  assert.equal(resource instanceof Request ? resource.url : String(resource), "https://api.scaleway.ai/v1/embeddings");
   assert.equal(options.method, "POST");
   assert.equal(options.headers.Authorization, "Bearer fixture-only-key");
   const { input, model } = JSON.parse(options.body);
@@ -529,7 +529,7 @@ globalThis.fetch = async (resource, options) =>
 `);
   return {
     ...process.env, NODE_OPTIONS: `--import=${pathToFileURL(path.join(repositoryPath, "fake-fetch.mjs")).href}`,
-    OPENAI_API_KEY: "fixture-only-key", OPENAI_EMBEDDING_MODEL: MODEL,
+    SCALEWAY_SECRET_KEY: "fixture-only-key", EMBEDDING_MODEL: MODEL,
     FIXTURE_FETCH_LOG: path.join(repositoryPath, ".cache/fetch-events.ndjson"),
   };
 };

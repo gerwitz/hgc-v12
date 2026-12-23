@@ -1,0 +1,11 @@
+---
+title: Writing
+description: Posts and articles by Hans Gerwitz
+canonicalUrl: /writing/
+permalink: /writing/index.md
+---
+Purely personal posts can also be browsed separately under [/writing/personal](/writing/personal/index.md), alongside [/writing/work](/writing/work/index.md), [/writing/culture](/writing/culture/index.md), and [/writing/meta](/writing/meta/index.md).
+
+{% for post in collections.writing | reverse -%}
+- {{ post.date | date("YYYY-MM-DD") }} — [{{ post.data.title | plaintext | safe }}]({{ post.url | markdownPath | safe }})
+{% endfor -%}

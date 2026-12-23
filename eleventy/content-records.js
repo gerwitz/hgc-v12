@@ -297,7 +297,8 @@ export const readBuiltContentRecords = async (filePath = CONTENT_RECORDS_PATH) =
 export default function contentRecordsPlugin(eleventyConfig, options = {})
 {
   const { filePath = CONTENT_RECORDS_PATH } = options;
-  const model = process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small";
+  // Built records feed Pagefind only, so ordinary builds need no embedding model.
+  const model = process.env.EMBEDDING_MODEL;
   let collections;
 
   // Retain collection-item references so metadata is read after computed data resolves.

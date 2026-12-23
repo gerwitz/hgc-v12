@@ -1,3 +1,12 @@
+export {
+  bonbonBody,
+  bonbonFrontMatter,
+  directMarkdownChildren,
+  hasMarkdownTwin,
+  markdownPath,
+  markdownUrl,
+  resolveMarkdownHref,
+} from "../bonbon.js";
 export { cssmin } from "./cssmin.js";
 export { date } from "./date.js";
 export { filterByCategories } from "./filterbycategories.js";
@@ -5,6 +14,7 @@ export { filterExistingRelated } from "./filterexistingrelated.js";
 export { filterByTopics, filterKnownTopics } from "./filterbytopics.js";
 export { geminiPath, markdownToGemtext as gemtext } from "../gemtext.js";
 export { hostname } from "./hostname.js";
+export { imageMetadata, socialImageUrl } from "./image-metadata.js";
 export { json } from "./json.js";
 export { limit } from "./limit.js";
 export { log } from "./log.js";

@@ -5,7 +5,7 @@ import { createContentRecord } from "../eleventy/content-records.js";
 import { createRelatedData, updateRelatedGraph } from "../eleventy/related-graph.js";
 import { updateRelatedContent } from "../scripts/related-content.js";
 
-const MODEL = "text-embedding-3-small";
+const MODEL = "bge-multilingual-gemma2";
 const quietLogger = { log: () => {} };
 
 const createItem = (url, body = "Original body.", data = {}) =>
@@ -35,17 +35,17 @@ const createCache = (content, version = 3) =>
 
 test.beforeEach((context) =>
 {
-  const originalKey = process.env.OPENAI_API_KEY;
-  delete process.env.OPENAI_API_KEY;
+  const originalKey = process.env.SCALEWAY_SECRET_KEY;
+  delete process.env.SCALEWAY_SECRET_KEY;
   context.after(() =>
   {
     if (originalKey === undefined)
     {
-      delete process.env.OPENAI_API_KEY;
+      delete process.env.SCALEWAY_SECRET_KEY;
     }
     else
     {
-      process.env.OPENAI_API_KEY = originalKey;
+      process.env.SCALEWAY_SECRET_KEY = originalKey;
     }
   });
 });
@@ -101,7 +101,7 @@ test("missing text is deduplicated into batches of 64, cached for reuse, and pru
     content, originalCache, model: MODEL, logger: quietLogger,
     requestEmbeddings: async (items, model) =>
     {
-      assert.equal(process.env.OPENAI_API_KEY, undefined);
+      assert.equal(process.env.SCALEWAY_SECRET_KEY, undefined);
       assert.equal(model, MODEL);
       batches.push(items.map((item) => item.textHash));
       return items.map(() => [0.8, 0.2]);
@@ -128,12 +128,12 @@ test("the real provider requires an API key only for missing vectors", async (co
   const result = await updateRelatedContent({ content, originalCache: createCache(content, 2), model: MODEL, logger: quietLogger });
 
   assert.equal(result.cache.version, 3);
-  await assert.rejects(updateRelatedContent({ content, model: MODEL, logger: quietLogger }), /OPENAI_API_KEY is required/);
+  await assert.rejects(updateRelatedContent({ content, model: MODEL, logger: quietLogger }), /SCALEWAY_SECRET_KEY is required/);
 });
 
 test("the real provider sends headers and model, bounds its timeout, and sorts returned vectors", async (context) =>
 {
-  process.env.OPENAI_API_KEY = "test-key-not-a-secret";
+  process.env.SCALEWAY_SECRET_KEY = "test-key-not-a-secret";
   const timeout = AbortSignal.timeout.bind(AbortSignal);
   context.mock.method(AbortSignal, "timeout", (milliseconds) =>
   {
@@ -144,7 +144,7 @@ test("the real provider sends headers and model, bounds its timeout, and sorts r
   const content = [createItem("/first/"), createItem("/second/", "Second body.")];
   context.mock.method(globalThis, "fetch", async (url, options) =>
   {
-    assert.equal(url, "https://api.openai.com/v1/embeddings");
+    assert.equal(url, "https://api.scaleway.ai/v1/embeddings");
     assert.equal(options.method, "POST");
     assert.deepEqual(options.headers, { Authorization: "Bearer test-key-not-a-secret", "Content-Type": "application/json" });
     assert.ok(options.signal instanceof AbortSignal);

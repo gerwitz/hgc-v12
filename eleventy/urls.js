@@ -29,7 +29,7 @@ function splitSuffix(url)
   ];
 }
 
-function normalizePath(path)
+export function normalizePath(path)
 {
   const [pathWithoutSuffix, suffix] = splitSuffix(path);
   if (!pathWithoutSuffix || pathWithoutSuffix.endsWith("/"))
@@ -51,7 +51,7 @@ function normalizePath(path)
   return `${pathWithoutSuffix}/${suffix}`;
 }
 
-function normalizeUrl(url)
+export function normalizeUrl(url)
 {
   if (!url || url.startsWith("#") || url.startsWith("//"))
   {

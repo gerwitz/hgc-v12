@@ -34,6 +34,27 @@ The native compiler and bundled fonts are installed through npm. No separate
 Typst CLI, Dockerfile changes, or Coolify settings are needed. Compilation errors
 fail the build with source diagnostics and remove the affected stale PDF.
 
+### Social preview images
+
+Set `sharing.image` in a page’s front matter to use a custom Open Graph and Twitter preview image. For a local PNG, JPEG, or GIF published from `src/` (including a file next to its source page or a root file from `src/_meta/`), the build reads its width, height, and MIME type automatically. The rendered image URL is absolute. Externally hosted images and formats not copied by the site need explicit `sharing.width`, `sharing.height`, and `sharing.type` values.
+
+```yaml
+sharing:
+  image: /assets/example/social-preview.png
+  alt: Description of the preview image.
+```
+
+### Wide images
+
+Pages and articles can use the sidenote column for a wide image on desktop screens. Use a semantic figure with the `wide` class; images without that class and images at narrower viewport widths remain in the content column.
+
+```html
+<figure class="wide">
+  <img src="/media/example.jpg" alt="Description of the image">
+  <figcaption>Optional caption.</figcaption>
+</figure>
+```
+
 ### Author-time preparation
 
 Stage your source edits, then run `npm run content:prepare`, or let the pre-commit
@@ -59,7 +80,7 @@ gate. `npm run content:check` is an optional offline diagnostic, not a publishin
 requirement.
 
 The preparation step loads the optional local `.env`. New or changed embedding
-inputs require `OPENAI_API_KEY` and are sent to OpenAI; cached vectors are reused,
+inputs require `EMBEDDING_MODEL` (a Scaleway model name, no default) and `SCALEWAY_SECRET_KEY` and are sent to Scaleway Generative APIs; cached vectors are reused,
 and dates-only changes do not request embeddings. Existing `generate:maps` and
 `related` commands are compatibility aliases for the single preparation step.
 Normal builds consume whatever committed artifacts are available without Git or
@@ -162,8 +183,7 @@ build argument when a specific image tag or digest should be used instead of
 
 ### Gemini and HTTP notifications when the container becomes ready
 
-Maintain endpoints in `src/_editions/gemini/pings.json`, beside the redirect
-generator. One JSON array supports `gemini://`, `http://`, and `https://` URLs;
+Maintain endpoints in `pings.json`. One JSON array supports `gemini://`, `http://`, and `https://` URLs;
 strings make GET requests. An empty array disables notifications. The file is
 copied privately to `/etc/calmserve/pings.json`, not into the public site.
 
@@ -188,6 +208,9 @@ header/body placeholders are replaced verbatim, without shell evaluation or
 recursive expansion. Variables are not supported in URL hosts or schemes. A
 missing/empty variable skips only that endpoint. JSON bodies receive
 `application/json` unless a content type is supplied. Never commit actual keys.
+
+The IndieKit notification uses `INDIEKIT_ACCESS_TOKEN`, which must be set as a
+secret Coolify environment variable to IndieKit's server access token.
 
 No Coolify hook or enabling flag is needed. Calmserve's startup script detects
 executable `/usr/local/bin/calmserve-notify`, waits for local HTTP, Gemini, and
@@ -255,6 +278,8 @@ Quotes are rendered by [markdown-it-attribution](https://github.com/dweidner/mar
 The capsule publishes both writing and gemposts at `/gemlog/YYYY-MM-DD-slug.gmi`. `/gemlog/` lists the newest 50, and `/gemlog/archive/` is the complete archive. The build generates `editions/gemini/redirects.json` to redirect former `/posts/` and Gemini writing URLs. Deploy a rebuilt `calmserve` image with redirect-map support before deploying this URL change.
 
 `/notes` contains short **notes** that are identified primarily by publication time. They are published to dated URLs. They are generally tweet-length, but there is no formal limits on their content. They are usually posted via [IndieKit](https://getindiekit.com). They are POSSE to Micro.blog and Twitter (via an RSS feed).
+
+Notes are also exported as [twtxt](https://twtxt.dev/): `/twtxt.txt` contains the current calendar year's notes, and `/twtxt-YYYY.txt` contains each previous year with notes. Entries are oldest first, render inline Markdown links as `label <url>`, retain other Markdown, and encode internal line breaks as U+2028. The feeds form an archive-extension `prev` chain, using the main feed URL for hashes. Dates preserve authored timezone offsets; otherwise they use Amsterdam time, with noon assumed when no time is known. The current year follows Amsterdam time. Drafts and notes with `excludeFromFeed` are omitted.
 
 `/media` contains attachments to dated content (posts and notes), often uploaded via IndieKit.
 

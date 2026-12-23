@@ -22,10 +22,16 @@ ENV MEDIA_ORIGIN_HOST=your-bucket.s3.fr-par.scw.cloud
 RUN grep -q '/usr/local/bin/calmserve-notify' /usr/local/bin/start-calmserve || { echo 'Update CALMSERVE_IMAGE: this image requires the notification-hook startup support.' >&2; exit 1; }
 RUN apk add --no-cache nodejs
 COPY --chmod=755 scripts/notify.mjs /usr/local/bin/calmserve-notify
-COPY src/_editions/gemini/pings.json /etc/calmserve/pings.json
+COPY pings.json /etc/calmserve/pings.json
 
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/_site/nginx/redirects.conf /etc/nginx/redirects.conf
+
+# Fail the build, not the deploy, when the rendered nginx config is invalid.
+# localhost stands in for MEDIA_ORIGIN_HOST because nginx resolves upstreams at load.
+RUN MEDIA_ORIGIN_HOST=localhost envsubst '${MEDIA_ORIGIN_HOST}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf \
+  && nginx -t \
+  && rm /etc/nginx/conf.d/default.conf
 COPY --from=build /app/_site /usr/share/nginx/html
 COPY --from=build /app/_site/editions/gemini /srv/calmserve
 

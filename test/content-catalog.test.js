@@ -10,7 +10,7 @@ import loadDates from "../src/_data/gitDates.js";
 
 const CREATED_DATE = "2001-02-03T04:05:06+00:00";
 const NOW = "2026-10-06T12:00:00.000Z";
-const MODEL = "text-embedding-3-small";
+const MODEL = "bge-multilingual-gemma2";
 
 const createRecord = (overrides = {}) =>
 {

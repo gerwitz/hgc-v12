@@ -6,13 +6,12 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
-import { CATALOG_PATH, buildContentCatalog, prepareCatalogSources, readContentCatalog } from "./content-catalog.mjs";
+import { CATALOG_PATH, buildContentCatalog, prepareCatalogSources, readContentCatalog, requireEmbeddingModel } from "./content-catalog.mjs";
 
 const execute = promisify(execFile);
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const OUTPUTS = [CATALOG_PATH, "generated/related-content-cache.json", "generated/related-graph-cache.json", "src/_data/related.json"];
 const MAP_PREFIX = "src/_generated/maps/";
-const DEFAULT_MODEL = "text-embedding-3-small";
 
 
 const isOutput = (filePath) => OUTPUTS.includes(filePath) || filePath.startsWith(MAP_PREFIX);
@@ -172,7 +171,7 @@ const runWorker = async ({ snapshotPath, model }) =>
   }
   await new Promise((resolve, reject) =>
   {
-    const child = spawn(process.execPath, [workerPath, "--worker"], { cwd: snapshotPath, env: { ...process.env, OPENAI_EMBEDDING_MODEL: model }, stdio: "inherit" });
+    const child = spawn(process.execPath, [workerPath, "--worker"], { cwd: snapshotPath, env: { ...process.env, EMBEDDING_MODEL: model }, stdio: "inherit" });
     const timer = setTimeout(() => child.kill("SIGTERM"), 10 * 60 * 1000);
     child.once("error", reject);
     child.once("close", (code) =>
@@ -221,7 +220,7 @@ const lockIndex = async (indexPath) =>
 export const prepareContent = async ({
   repositoryPath = ROOT,
   now = new Date().toISOString(),
-  model = process.env.OPENAI_EMBEDDING_MODEL || DEFAULT_MODEL,
+  model = requireEmbeddingModel(),
   processSnapshot = runWorker,
   logger = console,
 } = {}) =>
@@ -409,7 +408,7 @@ export const prepareContent = async ({
   }
 };
 
-export const checkPreparedContent = async ({ repositoryPath = ROOT, model = process.env.OPENAI_EMBEDDING_MODEL || DEFAULT_MODEL } = {}) =>
+export const checkPreparedContent = async ({ repositoryPath = ROOT, model = requireEmbeddingModel() } = {}) =>
 {
   const cachePath = path.join(repositoryPath, ".cache");
   await mkdir(cachePath, { recursive: true });

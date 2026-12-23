@@ -11,7 +11,7 @@ import contentRecordsPlugin, {
   readBuiltContentRecords,
 } from "../eleventy/content-records.js";
 
-const MODEL = "text-embedding-3-small";
+const MODEL = "bge-multilingual-gemma2";
 
 const createResult = (overrides = {}) => {
   return {
@@ -195,7 +195,7 @@ test("build capture reads resolved metadata and round-trips canonical records pr
   });
 
   assert.deepEqual(await readBuiltContentRecords(filePath), JSON.parse(JSON.stringify(
-    createContentRecords(collections.all, getContentMetadata(collections), process.env.OPENAI_EMBEDDING_MODEL || MODEL),
+    createContentRecords(collections.all, getContentMetadata(collections), process.env.EMBEDDING_MODEL),
   )));
   assert.equal((await readBuiltContentRecords(filePath))[0].description, "Resolved description");
 
