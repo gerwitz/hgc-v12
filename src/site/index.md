@@ -15,7 +15,9 @@ You may think of it as my book of shadows, commonplace book, [digital garden](ht
 
 The current [design](/site/design) is version 12 of my web presence; the past is documented at [/site/history](/site/history/). The [URL structure](/sitemap/) has remained fairly stable.
 
-Besides the usual HTML-over-HTTPS web serving, some of the content here is also available as a <a href="gemini://hans.gerwitz.com/">Geminispace capsule</a> and as a <a href="https://search.twtxt.net/search?q=author%3agerwitz%40hans.gerwitz.com&s=-created">twtxt feed</a>.
+Besides the usual HTML-over-HTTPS web serving, some of the content here is also available <a href="https://hans.gerwitz.com/index.md" type="text/markdown">in Markdown</a>[^markdown], as <a href="gemini://hans.gerwitz.com/" type="text/gemini">a Geminispace capsule</a>, and via a <a href="https://search.twtxt.net/search?q=author%3agerwitz%40hans.gerwitz.com&s=-created">twtxt feed</a>.
+
+[^markdown]: Linking to the nascent Markdown web is not standardized. [I think](https://github.com/scripting/BonBon/issues/41) we should use the dormant `type` attribute, but until that catches on you might view it [via a proxy](https://demo.bonbonweb.org/?url=https%3A%2F%2Fhans.gerwitz.com%2Findex.md) or [in the BonBon browser](bon://hans.gerwitz.com/index.md).
 
 ## Colophon
 

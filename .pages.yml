@@ -32,12 +32,13 @@ content:
   - name: writing
     label: Writing
     type: collection
+    # pending https://github.com/hunvreus/pagescms/issues/521
     path: src/writing
     format: yaml-frontmatter
     subfolders: true
     description: Create inside the appropriate year folder. Set the filename to YYYY-MM-DD-slug.md; changing the date does not change the filename.
     filename:
-      template: "{year}-{month}-{day}-new-post.md"
+      template: "{year}/{year}-{month}-{day}-new-post.md"
       field: create
     # Existing filenames determine URLs. This trial is for adding and editing, not renaming or deleting.
     operations: &edit-operations
@@ -84,7 +85,7 @@ content:
     subfolders: true
     description: Create inside the appropriate year folder. Use YYYY-MM-DD-slug.md and an explicit timestamp when the publication time matters. Saving here does not publish through IndieKit.
     filename:
-      template: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+      template: "{year}/{year}-{month}-{day}-{hour}{minute}{second}.md"
       field: create
     operations: *edit-operations
     view:
@@ -122,7 +123,7 @@ content:
     exclude: [_others.md]
     description: Create inside the appropriate year folder and replace untitled.md with the numeric week filename, such as 2742.md. Include date frontmatter. Week numbers count from March 4, 1974, not ISO weeks.
     filename:
-      template: untitled.md
+      template: "{year}/0000.md"
       field: create
     operations: *edit-operations
     view: &source-view
@@ -131,6 +132,34 @@ content:
       default:
         sort: name
         order: desc
+
+  - name: hexmap-devlog
+    label: Hexmap devlog
+    type: collection
+    path: src/projects/hexmap/devlog
+    extension: md
+    format: code
+    subfolders: false
+    description: Filename is the hexadecimal devlog week number, such as 6C.md; the CMS cannot compute it, so choose it by hand. Include title and date frontmatter.
+    filename:
+      template: untitled.md
+      field: create
+    operations: *edit-operations
+    view: *source-view
+
+  - name: bears-devlog
+    label: Bear Den devlog
+    type: collection
+    path: src/projects/bears/devlog
+    extension: md
+    format: code
+    subfolders: false
+    description: Filename is the hexadecimal devlog week number, such as 1B.md; the CMS cannot compute it, so choose it by hand. Include title and date frontmatter.
+    filename:
+      template: untitled.md
+      field: create
+    operations: *edit-operations
+    view: *source-view
 
   - name: gemposts
     label: Gemini posts
